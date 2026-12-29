@@ -74,11 +74,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .box{table-layout:fixed;min-width:760px}.box td,.box th{overflow-wrap:anywhere}
 @media(max-width:600px){header h1{font-size:34px}.kpis .num{font-size:30px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header .logo{display:block;height:44px;width:auto;max-width:100%;margin:0 0 14px}@media(max-width:600px){header .logo{height:32px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
- <h1 id="title">論文工作台</h1>
+ <svg class="logo" viewBox="0 -4 820 208" role="img" aria-label="PAWE" fill="currentColor"><path d="M0 0H120.5A57.5 57.5 0 0 1 120.5 115H11.5V200H0V103.5H120.5A46 46 0 0 0 120.5 11.5H0Z"/><path d="M149 200L245 -4 341 200H328.2903L245 23.0082 161.7097 200Z"/><path d="M307 0H319.7097L403 176.9918 476 21.8668 549 176.9918 632.2903 0H645L549 204 476 48.875 403 204Z"/><path d="M820 0V11.5H742A88.5 88.5 0 0 0 653.6145 95.5H772V104.5H653.6145A88.5 88.5 0 0 0 742 188.5H820V200H742A100 100 0 0 1 742 0Z"/></svg><h1 id="title">論文工作台</h1>
  <p id="titleEn" hidden style="margin:-6px 0 0;font:600 20px/1.2 'Sofia Sans Condensed','Instrument Sans',sans-serif;letter-spacing:.02em"></p>
  <p id="lead" style="margin:0;font-size:18px"></p>
  <div class="kpis" id="kpis"></div>

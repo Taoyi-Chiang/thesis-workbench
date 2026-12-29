@@ -1,13 +1,42 @@
-# 論文工作台
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/PAWE-white.svg">
+    <img src="docs/images/PAWE.svg" alt="PAWE" width="420">
+  </picture>
+</p>
+
+# 快樂寫論文寶包
+
+中文｜[English](README.en.md)
 
 這是一個幫你管理論文寫作的小工具，適合同時在寫學位論文、期刊論文或會議論文的人。
 
-論文寫久了，資料很容易散掉：引文抄在一個檔案，大綱在另一個檔案，哪一篇投去哪裡、審查多久了，要翻信箱才知道。這個工具把這些東西收在你電腦上的同一個資料夾裡，再讓 AI 助理（例如 Claude）幫你查找和更新。
+論文寫久了，資料很容易散掉：引文抄在一個檔案，大綱在另一個檔案，哪一篇投去哪裡、審查多久了，要翻信箱才知道。這個工具把這些東西收在你電腦上的同一個資料夾裡，再讓 AI 助理（例如 Claude）幫你整理和更新。
+
+**它負責管理，不負責找資料。** 它不能搜尋古籍或期刊，不能辨識掃描的書頁，也不能替你核對頁碼。引文和書目要由你提供，或由你另外接上的查詢工具提供。
+
+> **請留意**：如果沒有提供資料就叫 AI 找引文，它可能會編出不存在的句子、書名或頁碼。寫進論文之前，每一條都請核對原書。
+
+## 你需要準備什麼
+
+**一定要有**
+
+1. **電腦**：Windows 或 Mac。手機和平板不能安裝。
+2. **[Python](https://www.python.org/downloads/) 3.10 或更新的版本**：免費。在 Windows 安裝時，請勾選「Add Python to PATH」。
+3. **可以連接本機工具（MCP）的 AI 程式，以及它的帳號**：下面以 [Claude 桌面版](https://claude.ai/download)為例。工具本身免費，AI 程式是否收費、免費方案能不能用，請以該公司的說明為準。
+4. **網路**：安裝時，以及跟 AI 對話時需要。
+
+**有的話更方便**
+
+- **[Git](https://git-scm.com/downloads)**：下載和更新這個工具比較快，也可以保留論文資料每次修改的紀錄。沒有也能用。
+- **查資料和辨識文字的工具**：例如全文資料庫、詞典、掃描文字辨識（OCR）。這些都不包含在內，需要自己準備。如果它們也能連接你的 AI 程式，AI 就能把找到的資料直接記進來。沒有的話，自己把引文貼給 AI 就可以。
+
+不需要會寫程式。安裝時要照著輸入幾行指令，之後用平常的話跟 AI 說就可以。
 
 ## 它可以幫你記什麼
 
 - **每篇論文的進度**：寫到哪一步，預計什麼時候寫完。
-- **引文**：原文、出處、頁碼，以及頁碼核對過了沒有。
+- **引文**：你提供的原文、出處、頁碼，以及你核對過了沒有。
 - **讀過的研究**：書目和重點。
 - **大綱**：每次修改都另存一份，舊的不會不見。
 - **投稿**：投去哪裡、哪一天投的、結果如何。期刊、研討會、專書都可以自己加。
@@ -29,16 +58,9 @@
 
 不用背指令。
 
-## 開始之前
-
-你需要：
-
-1. 一台電腦，裝好 [Python](https://www.python.org/downloads/) 3.10 或更新的版本，以及 [Git](https://git-scm.com/downloads)。
-2. 一個可以連接外部工具的 AI 程式。下面以 Claude 桌面版為例。
-
-安裝時要在終端機輸入幾行指令。Windows 請打開 PowerShell，Mac 請打開「終端機」。
-
 ## 安裝
+
+Windows 請打開 PowerShell，Mac 請打開「終端機」，再輸入下面的指令。
 
 **第一步：下載並安裝**
 
@@ -47,6 +69,8 @@ git clone https://github.com/Taoyi-Chiang/thesis-workbench.git
 cd thesis-workbench
 pip install -e .
 ```
+
+沒有 Git 的話，在[專案頁面](https://github.com/Taoyi-Chiang/thesis-workbench)按綠色的「Code」，選「Download ZIP」，解壓縮後在那個資料夾裡執行最後一行。其他需要的套件會自動裝好。
 
 **第二步：建立一個資料夾放你的論文資料**
 
@@ -114,14 +138,6 @@ thesis-workbench init D:/demo --sample
 
 其他設定和檔案格式，寫在[資料格式說明](docs/data-format.md)，一般使用時不需要看。
 
-## English
-
-Thesis Workbench helps you keep track of a dissertation, journal articles or conference papers. It keeps your progress, quotations, reading notes, outlines and submissions in one folder on your computer, and lets an AI assistant such as Claude look things up and update them when you ask in plain language. It can also build a web page that shows all your papers at a glance and opens without an internet connection.
-
-You need Python 3.10 or later. Follow the commands in the installation section above; add `--sample` to `init` to try it with made-up data. The tool's own messages are in Chinese.
-
-If you back up your thesis folder to GitHub, use a separate private repository.
-
-## 授權 License
+## 授權
 
 MIT
