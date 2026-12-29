@@ -1,0 +1,12 @@
+- id: g001
+  name: 你的檢索工具
+  kind: 本機MCP
+  use: 查一手材料的原文與出處。
+  how: 檢索、回讀上下文
+  place: Claude桌面版
+- id: g002
+  name: 內建瀏覽器
+  kind: 平台與網站
+  use: 查現代研究、看期刊稿約。
+  how: 檢索、下載
+  place: Claude桌面版

@@ -1,0 +1,16 @@
+- title: 速度校準
+  date: '2027-03-31'
+  kind: 檢查點
+  note: 第一季至少寫完一篇
+  id: m001
+  order: 1
+- title: 範例年會摘要截止
+  date: '2027-06-15'
+  kind: 截止
+  id: m002
+  order: 2
+- title: 兩年期滿
+  date: '2028-12-31'
+  kind: 固定節點
+  id: m003
+  order: 3

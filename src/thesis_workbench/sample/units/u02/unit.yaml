@@ -1,0 +1,20 @@
+code: 文章2
+title: 記與賦之間：宋代遊記的鋪陳手法
+status: 提案
+steps: []
+quarter: 2027Q2
+baseQuarter: 2027Q2
+lang: 中
+kind: 中文長文
+days: 7
+venue: ''
+pipeline: 遊記語料
+topics:
+- 文章2
+after:
+- 文章1
+group: ''
+handoff: ''
+notes: ''
+order: 2
+created: '2026-12-28'

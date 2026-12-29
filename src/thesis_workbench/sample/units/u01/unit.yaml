@@ -1,0 +1,23 @@
+code: 文章1
+title: 「閒人」的夜晚：蘇軾〈記承天寺夜遊〉的夜遊敘事
+status: 架構中
+steps:
+- 證據表
+- 現代研究
+quarter: 2027Q1
+baseQuarter: 2027Q1
+lang: 中
+kind: 中文長文
+days: 7
+venue: 《範例中文學報》
+pipeline: 遊記語料
+topics:
+- 文章1
+after: []
+group: ''
+handoff: 下次從第二節「入夜」開始寫段旨，先核《蘇軾文集》卷71的頁碼。
+notes: ''
+order: 1
+created: '2026-12-28'
+updated: 2026-12-28 21:36
+handoffAt: 2026-12-28 21:36

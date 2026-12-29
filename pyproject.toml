@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thesis-workbench"
+version = "0.2.0"
+description = "MCP server and offline viewer for running a long-term writing project (dissertation, articles) as plain YAML/Markdown"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["mcp>=1.2", "PyYAML>=6"]
+keywords = ["mcp", "thesis", "dissertation", "writing", "project-management", "digital-humanities"]
+
+[project.urls]
+Homepage = "https://github.com/Taoyi-Chiang/thesis-workbench"
+
+[project.scripts]
+thesis-workbench = "thesis_workbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+thesis_workbench = ["viewer.html", "sample/**/*"]
