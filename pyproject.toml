@@ -22,4 +22,4 @@ thesis-workbench = "thesis_workbench.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-thesis_workbench = ["viewer.html", "sample/**/*"]
+thesis_workbench = ["viewer.html", "sample/**/*", "templates/**/*"]

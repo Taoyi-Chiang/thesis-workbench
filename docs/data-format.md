@@ -243,3 +243,10 @@ out: 完成後得到什麼          # 可省略
 ## 題目的延伸
 
 題目可以用 `from` 記下延伸自哪幾題，檢視頁會在母題下列出「已延伸出」的題目。`pool_context(seed=題目代號)` 會給出這一題的現況（寫作單位、證據表、架構）與已有的延伸題，供 AI 評估後續延伸；`add_candidates(parent=題目代號)` 把新提出的延伸題記在母題下。
+
+## guides/
+
+新專案會附一組空白表格。各語言的改稿指引，一個語言一個檔（`guides/en.yaml`、`guides/fr.yaml`），共用規則放 `guides/common.yaml`。內容自訂，`get_guide` 會原樣交給 AI。`checks` 一節由程式執行（`check_prose`）：
+
+- `patterns`：`{id, level, regex, fix}`。`level` 為 `must`（要改）、`look`（回頭看一眼）或 `count`（只報總數）。引號內的文字不檢查。
+- `rhythm`：`long_sentence`（超過幾字提醒）、`flat_run` 與 `flat_band`（連續幾句的長度相差不超過幾字時提醒）、`same_opening`（連續幾句開頭相同時提醒）。

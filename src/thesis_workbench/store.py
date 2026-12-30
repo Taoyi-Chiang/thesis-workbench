@@ -618,6 +618,11 @@ def init_project(path: str | Path, title: str = "論文工作台", owner: str = 
     proj.update({"title": title, "owner": owner, "start": start or today(), "end": end})
     (root / "workbench.yaml").write_text(_dump(proj), encoding="utf-8")
     (root / "rules.md").write_text(RULES_TEMPLATE, encoding="utf-8")
+    (root / "guides").mkdir(exist_ok=True)
+    for t in (Path(__file__).parent / "templates" / "guides").glob("*.yaml"):  # blank forms to fill in
+        dst = root / "guides" / t.name
+        if not dst.exists():
+            dst.write_text(t.read_text(encoding="utf-8"), encoding="utf-8")
     for name in ("venues", "tasks", "milestones"):
         (root / f"{name}.yaml").write_text("[]\n", encoding="utf-8")
     (root / "units").mkdir(exist_ok=True)

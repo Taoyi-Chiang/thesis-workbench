@@ -1,0 +1,23 @@
+# 法文稿的改稿規則，與 common.yaml 合用。空白處請自己填。
+name: fr
+lang: fr
+
+voice:             # 主詞、人稱、時態
+sentence:          # 句子與連接詞
+punctuation:       # 標點、引號、註腳號的位置
+notes:             # 註腳與書目格式（以擬投期刊的規定為準）
+
+exemplar:          # 想參考的學者或文章
+  source:          # 書目
+  moves:           # 論證的走法，每一項可寫 when（何時用）、steps（步驟）、locate（頁碼）
+
+checks:            # 由程式檢查，不必交給 AI 數
+  patterns: []
+  # 寫法如下。level：must 要改，look 回頭看一眼，count 只報總數。regex 請用單引號包住。
+  # patterns:
+  #   - {id: example, level: look, regex: 'very unique', fix: 換一個詞}
+  rhythm:
+    long_sentence:   # 超過幾個字時提醒
+    flat_run:        # 連續幾句長度相近時提醒（要和 flat_band 一起填）
+    flat_band:       # 長度相差幾個字以內算相近
+    same_opening:    # 連續幾句開頭相同時提醒

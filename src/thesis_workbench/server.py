@@ -12,7 +12,7 @@ try:  # mcp 1.x
 except ImportError:  # mcp 2.x
     from mcp.server.mcpserver import MCPServer as _Server
 
-from . import filetrack, pool, site, submissions
+from . import filetrack, pool, prose, site, submissions
 from .logic import View
 from .store import Store, WorkbenchError
 
@@ -30,6 +30,7 @@ INSTRUCTIONS = """論文工作台：以專案管理方式經營一組長期寫�
 2. 工作過程中把材料寫回專案：引文用 add_evidence，二手研究用 add_literature，架構與寫作指引用 save_framework，稿件路徑與投稿用 add_file／record_submission。
 3. 結束前呼叫 write_journal，寫下這次完成了什麼，以及下一次從哪裡接著做（handoff）。
 4. 產出架構或寫作指引前，先呼叫 draft_context，遵守其中 rules.md 的寫作規範；卷頁不確定時標「待核」，不可編造。
+5. 修改西文稿件時，先呼叫 get_guide(lang)，改完一段用 compare_revision 比對前後，再用 check_prose 檢查。
 """
 
 mcp = _Server("thesis-workbench", instructions=INSTRUCTIONS)
@@ -101,6 +102,40 @@ def get_rules() -> dict:
     try:
         return {"rules": _store().rules()}
     except WorkbenchError as e:
+        return _err(e)
+
+
+# ---------------------------------------------------------------- revising prose
+def _guides() -> Path:
+    return _store().root / "guides"
+
+
+@mcp.tool()
+def get_guide(lang: str) -> dict:
+    """讀某個語言的改稿指引（guides/common.yaml 加 guides/<lang>.yaml）。改該語言的稿件前先讀。lang 例：en、fr。"""
+    try:
+        return prose.guide_for_ai(_guides(), lang)
+    except (WorkbenchError, ValueError) as e:
+        return _err(e)
+
+
+@mcp.tool()
+def check_prose(text: str, lang: str) -> dict:
+    """用程式檢查一段文字（段落之間空一行），依 guides/<lang>.yaml 的 checks。must 要改；look 只是請回頭看一眼，可能本來就對，不必為了清空而改寫；stats 是句長，不是目標。"""
+    try:
+        return prose.check(text, prose.checks_for(_guides(), lang), lang)
+    except (WorkbenchError, ValueError) as e:
+        return _err(e)
+
+
+@mcp.tool()
+def compare_revision(before: str, after: str, lang: str) -> dict:
+    """比對改稿前後：引文、漢字、數字、註腳號、書名有沒有遺失或多出來（lost、added），推測詞與否定詞的數目有沒有變。ok 為 false 時逐項說明或改回。"""
+    try:
+        if lang not in prose.ABBR:
+            raise ValueError(f"程式比對目前只支援 {'、'.join(prose.ABBR)}。")
+        return prose.compare(before, after, lang)
+    except (WorkbenchError, ValueError) as e:
         return _err(e)
 
 

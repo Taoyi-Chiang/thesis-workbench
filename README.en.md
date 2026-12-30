@@ -138,6 +138,8 @@ Suggestions such as "Which journals can I submit to now?" currently cover only p
 
 Your folder contains a file called `rules.md`. Use it to write down your own preferences, such as your footnote style or words you want to avoid. The AI reads it before drafting an outline.
 
+If you want the AI to revise English or French drafts, the `guides/` folder holds a set of blank forms (shared, English, French) for your own revision rules and the journal's format. After a revision, the tool compares the two versions and reports any quotation, number, or note call that changed. The comparison works even if you leave the forms blank.
+
 Other settings and the file formats are described in the [data format guide](docs/data-format.md) (in Chinese). You do not need it for everyday use.
 
 ## License
