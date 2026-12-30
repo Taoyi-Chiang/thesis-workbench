@@ -176,12 +176,12 @@ def test_brainstorm_and_promote(proj):
     assert ctx["topicTemplate"] == ["問題", "材料", "空隙"] and ctx["method"] and any(e["code"] == "文章1" for e in ctx["existing"])
     r = server.add_candidates(topics=[{"title": "遊記與地志", "tags": "#宋代", "gist": "g", "fields": [["問題", "q"]]}],
                               series=[{"title": "遊記三題", "tags": ["明代"], "papers": {"明文章1": "甲", "明文章2": "乙"}}])
-    assert r["added"] == ["候-1", "候-2"]
+    assert r["added"] == ["候-1", "明1"]
     assert server.get_topic("候-1")["tags"] == ["宋代", "候選"]
     p = server.promote_topic("候-1", {"quarter": "2027Q4", "code": "文章6"})
     assert p["unitsCreated"] == ["文章6"] and proj.find_unit("文章6")["topics"] == ["候-1"]
     assert "候選" not in server.get_topic("候-1")["tags"]
-    p = server.promote_topic("候-2", {"quarter": "2028Q1"})
+    p = server.promote_topic("明1", {"quarter": "2028Q1"})
     assert p["unitsCreated"] == ["明文章1", "明文章2"]
     assert "明代" in server.list_units(tag="明代")["units"][0]["tags"]
 
@@ -230,6 +230,24 @@ def test_series_context(proj):
     server.add_candidates(series=[{"code": "系A", "title": "遊記三題", "papers": {"系A-1": "甲", "系A-2": "乙", "系A-3": "丙"}}])
     assert server.pool_context(series=True)["existingSeries"][0]["papers"] == ["系A-1", "系A-2", "系A-3"]
     assert server.pool_context()["seriesHow"] is None
+
+
+def test_series_codes_by_category(proj):
+    r = server.add_candidates(series=[{"title": "甲", "tags": ["唐代"]}, {"title": "乙", "tags": ["唐代"]},
+                                      {"title": "丙", "tags": ["宋代"]}, {"title": "丁"}])
+    assert r["added"] == ["唐1", "唐2", "宋1", "候-1"]
+    server.add_candidates(series=[{"code": "系1", "title": "遊記三題", "tags": ["明代"],
+                                   "papers": {"系1-1": "甲", "系1-2": "乙", "系1-3": "丙"}}])
+    server.promote_topic("系1")
+    server.update_unit("系1-2", {"after": ["系1-1"]})
+    server.upsert_task({"title": "借書", "units": ["系1-1"]})
+    r = server.rename_topic("系1", "明1")
+    assert r["papersRenamed"] == {"系1-1": "明1-1", "系1-2": "明1-2", "系1-3": "明1-3"}
+    assert list(server.get_topic("明1")["papers"]) == ["明1-1", "明1-2", "明1-3"]
+    u = proj.find_unit("明1-2")
+    assert u["topics"] == ["明1"] and u["after"] == ["明1-1"]
+    assert any(t.get("units") == ["明1-1"] for t in proj.read("tasks.yaml"))
+    assert "error" in server.rename_topic("明1", "唐1")
 
 
 def test_file_tracking(proj, tmp_path):

@@ -5,6 +5,9 @@ Every topic or series carries its own tags, written freely:
     pool/topics.yaml   代號: {title, tags: [唐代, 山水, 英文可寫], priority, gist, fields}
     pool/series.yaml   代號: {name, tags: [宋代], gist, papers: {單位代號: 說明}}
 
+Series codes go by category: the first character of the main tag plus a number
+(唐代 → 唐1, 唐2; 宋代 → 宋1), and papers add -1, -2, -3 (唐1-1).
+
 A topic can have any number of tags; the list of tags follows from the topics.
 pool/tags.yaml is optional and only sets the display order of tags and a
 description for each:
@@ -269,16 +272,30 @@ def update_tag(store: Store, name: str, new_name: str = "", lead: str | None = N
 
 
 def rename_topic(store: Store, old: str, new: str, by: str = "AI") -> dict:
-    """Change a topic code; units that list it in `topics` follow."""
-    kind = _where(store, old)
+    """Change a topic code; units that list it in `topics` follow. For a series, papers named after it
+    (old-1, old-2 ...) and their units are renumbered too."""
+    new = str(new).strip()
+    if not new:
+        raise WorkbenchError("需要新代號")
+    _where(store, old)
     topics, series, _, _ = _files(store)
     if new in topics or new in series:
         raise WorkbenchError(f"代號已存在：{new}")
-    data = store.read(f"pool/{kind}.yaml", {}) or {}
-    data = {(new if k == old else k): v for k, v in data.items()}
-    if "code" in data[new]:
-        data[new]["code"] = new
-    store.write(f"pool/{kind}.yaml", data)
+    papers = {str(p): new + str(p)[len(old):] for p in ((series.get(old) or {}).get("papers") or {})
+              if str(p).startswith(old + "-")}
+    unit_codes = {str(u.get("code")) for u in store.units(include_deleted=True)}
+    clash = [n for n in papers.values() if n in unit_codes]
+    if clash:
+        raise WorkbenchError(f"代號已存在：{'、'.join(clash)}")
+    for kind, data in (("topics", topics), ("series", series)):  # a series may also have an entry in topics.yaml
+        if old not in data:
+            continue
+        data = {(new if k == old else k): v for k, v in data.items()}
+        if "code" in data[new]:
+            data[new]["code"] = new
+        if kind == "series" and papers:
+            data[new]["papers"] = {papers.get(str(k), k): v for k, v in data[new]["papers"].items()}
+        store.write(f"pool/{kind}.yaml", data)
     touched = []
     for u in store.units(include_deleted=True):
         if old in (u.get("topics") or []):
@@ -286,9 +303,12 @@ def rename_topic(store: Store, old: str, new: str, by: str = "AI") -> dict:
             raw["topics"] = [new if t == old else t for t in raw.get("topics") or []]
             store.save_unit(u["id"], raw)
             touched.append(u.get("code"))
-    store.log(by, "pool", new, f"題目池：{old} 改為 {new}", {"code": old}, {"code": new, "units": touched})
+    for p, n in papers.items():
+        if p in unit_codes:
+            store.rename_unit(p, n, by=by)
+    store.log(by, "pool", new, f"題目池：{old} 改為 {new}", {"code": old}, {"code": new, "units": touched, "papers": papers})
     store.after_write(f"題目池：{old} 改為 {new}")
-    return {"old": old, "new": new, "unitsUpdated": touched}
+    return {"old": old, "new": new, "unitsUpdated": touched, "papersRenamed": papers}
 
 
 def remove_topic(store: Store, code: str, by: str = "AI") -> dict:
@@ -319,7 +339,9 @@ METHOD = [
 SERIES_HOW = ("發想新的系列：每個系列三篇以上，共用同一套方法、材料或流程建置，寫完第一篇後其餘各篇成本明顯降低。"
               "可以離開既有研究另闢方向，但要說明和研究主軸的關係；和既有系列（existingSeries）不重複。"
               "每個系列寫出：系列名（title）、核心問題（gist）、各篇（papers：{篇代號: 一句說明}，篇代號用系列代號加 -1、-2、-3）、"
-              "fields 依 topicTemplate 寫（材料欄寫共用材料與要先建置的東西，延伸欄寫還能接續的篇目與可轉成的形式）、標籤（主標籤可用「新系列」或主題）、"
+              "系列代號按類別編號：取主標籤的首字加序號，例如「唐代」的系列用唐1、唐2，「宋代」用宋1（首字相同的類別另取一字）；不給 code 時自動照此編號。"
+              "向使用者說明時以題目名稱為主，代號只作輔助。"
+              "fields 依 topicTemplate 寫（材料欄寫共用材料與要先建置的東西，延伸欄寫還能接續的篇目與可轉成的形式）、標籤（主標籤用主題類別）、"
               "priority，以及適合寫成哪種語言。用 add_candidates(series=[...]) 存入。")
 
 
@@ -379,6 +401,14 @@ def _next_code(store: Store, prefix: str) -> str:
     return f"{prefix}-{n + 1}"
 
 
+def _series_code(store: Store, tags: list[str], prefix: str) -> str:
+    """Number a series by category: first character of its main tag + the next free number (唐1, 唐2)."""
+    main = next((t for t in tags if t not in (CANDIDATE, "新系列")), "")
+    if not main:
+        return _next_code(store, prefix)
+    return _next_code(store, main[0]).replace("-", "")
+
+
 def add_candidates(store: Store, topics: list[dict] | None = None, series: list[dict] | None = None,
                    prefix: str = "候", parent: str = "", by: str = "AI") -> dict:
     added = []
@@ -386,9 +416,9 @@ def add_candidates(store: Store, topics: list[dict] | None = None, series: list[
         for t in items:
             t = dict(t)
             code = str(t.pop("code", "") or "").strip()
-            if not code or code.startswith("（"):
-                code = _next_code(store, prefix)
             tags = parse_tags(t.get("tags"))
+            if not code or code.startswith("（"):
+                code = _series_code(store, tags, prefix) if kind == "series" else _next_code(store, prefix)
             if CANDIDATE not in tags:
                 tags.append(CANDIDATE)
             t["tags"] = tags
