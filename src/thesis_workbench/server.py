@@ -1,6 +1,7 @@
 """MCP server: lets an AI agent run a long-term writing project stored as YAML/Markdown."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -12,7 +13,7 @@ try:  # mcp 1.x
 except ImportError:  # mcp 2.x
     from mcp.server.mcpserver import MCPServer as _Server
 
-from . import filetrack, pool, prose, site, submissions
+from . import filetrack, pool, prose, site, style, submissions
 from .logic import View
 from .store import Store, WorkbenchError
 
@@ -30,7 +31,7 @@ INSTRUCTIONS = """論文工作台：以專案管理方式經營一組長期寫�
 2. 工作過程中把材料寫回專案：引文用 add_evidence，二手研究用 add_literature，架構與寫作指引用 save_framework，稿件路徑與投稿用 add_file／record_submission。
 3. 結束前呼叫 write_journal，寫下這次完成了什麼，以及下一次從哪裡接著做（handoff）。
 4. 產出架構或寫作指引前，先呼叫 draft_context，遵守其中 rules.md 的寫作規範；卷頁不確定時標「待核」，不可編造。
-5. 修改西文稿件時，先呼叫 get_guide(lang)，改完一段用 compare_revision 比對前後，再用 check_prose 檢查。
+5. 修改稿件文字時（中文 zh、英文 en、法文 fr 做法相同），先呼叫 get_guide(lang)，再用 plan_revision 量整篇並抽出這次要改的位置，只改抽到而且文意允許的地方。改完用 compare_revision 比對前後、check_prose 查規則、style_after 看統計。
 """
 
 mcp = _Server("thesis-workbench", instructions=INSTRUCTIONS)
@@ -121,7 +122,7 @@ def get_guide(lang: str) -> dict:
 
 @mcp.tool()
 def check_prose(text: str, lang: str) -> dict:
-    """用程式檢查一段文字（段落之間空一行），依 guides/<lang>.yaml 的 checks。must 要改；look 只是請回頭看一眼，可能本來就對，不必為了清空而改寫；stats 是句長，不是目標。"""
+    """用程式檢查一段文字（段落之間空一行），依 guides/<lang>.yaml 的 checks（zh、en、fr）。must 要改；look 只是請回頭看一眼，可能本來就對，不必為了清空而改寫；stats 是句長，不是目標。"""
     try:
         return prose.check(text, prose.checks_for(_guides(), lang), lang)
     except (WorkbenchError, ValueError) as e:
@@ -135,6 +136,66 @@ def compare_revision(before: str, after: str, lang: str) -> dict:
         if lang not in prose.ABBR:
             raise ValueError(f"程式比對目前只支援 {'、'.join(prose.ABBR)}。")
         return prose.compare(before, after, lang)
+    except (WorkbenchError, ValueError) as e:
+        return _err(e)
+
+
+def _style(lang: str) -> tuple[dict, dict, Path]:
+    """Guide, profile and corpus folder of one language."""
+    if lang not in style.LANG:
+        raise ValueError(f"目前支援 {'、'.join(style.LANG)}。")
+    guide, folder = prose.load_guide(_guides(), lang)[lang], _guides() / "style"
+    f = folder / f"{lang}.json"
+    if not f.exists():
+        raise ValueError(f"還沒有 {lang} 的統計母本。把範本文字存成 guides/style/{lang}/*.txt，再呼叫 build_style_profile。")
+    return guide, json.loads(f.read_text(encoding="utf-8")), folder / lang
+
+
+@mcp.tool()
+def plan_revision(lang: str, path: str = "", text: str = "", seed: int = 0) -> dict:
+    """改稿前用：把整篇稿子和範本學者的原文做統計比較，再由程式隨機分配這次要看的地方。path 給 .docx、.md、.txt 的完整路徑（不必貼全文），或用 text。
+    reduce 是用得比範本多的詞：above 是超出的處數（目標從範本自己的變動範圍隨機抽），revise 是這一輪要看的處數（有上限，不求一次改完），places 依序看，文意需要的就跳過、看下一處。
+    common 是「的、the、de」這類語法詞，只反映句子的樣子，不逐字替換。
+    scarce 是用得少的詞，只供參考：推論裡本來有這層關係才寫出來，不為湊數添加。rhythm 是全篇句子的長短。
+    paragraphsToRead 是這次抽中的段落：modelRhythm 是範本裡一段的句長，moves 是隨機抽出的兩式筆法，適用才用。untouched 的段落不動。
+    seed 留 0 每次重抽；填上次回傳的 seed 會得到同一份分配。"""
+    try:
+        guide, profile, corpus = _style(lang)
+        paras = style.read_paragraphs(text, path, lang)
+        ex = (guide.get("exemplar") or {}).get("moves") or []
+        out = style.plan(paras, profile, ex, seed, (guide.get("checks") or {}).get("random"))
+        if corpus.is_dir():
+            out["sharedWithModel"] = style.overlap(paras, corpus, lang)
+        return out
+    except (WorkbenchError, ValueError) as e:
+        return _err(e)
+
+
+@mcp.tool()
+def style_after(lang: str, before: str, after: str) -> dict:
+    """改稿後用：比較改稿前後兩個檔（完整路徑）與範本的距離。settled 是回到範圍內的，still 是仍在範圍外的，new 是這次改出來的新偏差，有 new 就回頭看是不是改過頭。"""
+    try:
+        _, profile, corpus = _style(lang)
+        b, a = (style.read_paragraphs(path=x, lang=lang) for x in (before, after))
+        out = style.before_after(b, a, profile)
+        if corpus.is_dir():
+            out["sharedWithModel"] = style.overlap(a, corpus, lang)
+        return out
+    except (WorkbenchError, ValueError) as e:
+        return _err(e)
+
+
+@mcp.tool()
+def build_style_profile(lang: str) -> dict:
+    """由 guides/style/<lang>/*.txt（每部書一個檔，段落之間空一行）重算統計母本，存成 guides/style/<lang>.json（只存數字，不存原文）。
+    要量的詞寫在 guides/<lang>.yaml 的 checks.features。檔名以 _ 開頭的只用來放寬變動範圍，不當節奏範本。換範本或改 features 之後才需要。"""
+    try:
+        if lang not in style.LANG:
+            raise ValueError(f"目前支援 {'、'.join(style.LANG)}。")
+        feats = (prose.load_guide(_guides(), lang)[lang].get("checks") or {}).get("features") or {}
+        p = style.build_profile(_guides() / "style" / lang, feats, lang)
+        style.save_profile(p, _guides() / "style" / f"{lang}.json")
+        return {"ok": True, "features": len(feats), "sources": [{"name": s["name"], "size": s["chars"], "paragraphs": len(s["paras"])} for s in p["sources"]]}
     except (WorkbenchError, ValueError) as e:
         return _err(e)
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thesis-workbench"
-version = "0.2.0"
+version = "0.2.6"
 description = "MCP server and offline viewer for running a long-term writing project (dissertation, articles) as plain YAML/Markdown"
 readme = "README.md"
 requires-python = ">=3.10"

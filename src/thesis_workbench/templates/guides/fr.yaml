@@ -21,3 +21,7 @@ checks:            # 由程式檢查，不必交給 AI 數
     flat_run:        # 連續幾句長度相近時提醒（要和 flat_band 一起填）
     flat_band:       # 長度相差幾個字以內算相近
     same_opening:    # 連續幾句開頭相同時提醒
+
+  random:
+    share: 0.35      # plan_revision 每次隨機抽多少比例的段落來看
+  features: {}       # 要和範本原文比較的詞，寫成「名稱: regex」，例如 however: '\bhowever\b'

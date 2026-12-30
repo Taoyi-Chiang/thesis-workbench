@@ -628,7 +628,7 @@ def init_project(path: str | Path, title: str = "論文工作台", owner: str = 
     (root / "units").mkdir(exist_ok=True)
     (root / "pool").mkdir(exist_ok=True)
     (root / "pool" / "topics.yaml").write_text("{}\n", encoding="utf-8")
-    (root / ".gitignore").write_text("site/\n*.tmp\n", encoding="utf-8")
+    (root / ".gitignore").write_text("site/\n*.tmp\nguides/style/*/\n", encoding="utf-8")
     return root
 
 

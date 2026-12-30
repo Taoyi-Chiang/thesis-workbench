@@ -58,7 +58,7 @@ def test_guide_errors_are_readable(proj):
 def test_new_project_gets_blank_forms(tmp_path):
     root = init_project(tmp_path / "n")
     server._state["root"] = str(root)
-    assert {p.name for p in (root / "guides").iterdir()} == {"common.yaml", "en.yaml", "fr.yaml"}
+    assert {p.name for p in (root / "guides").iterdir()} == {"common.yaml", "zh.yaml", "en.yaml", "fr.yaml"}
     assert server.get_guide("fr")["blank"] is True
     r = server.check_prose("Une phrase ; une autre. Et voici la fin.", "fr")
     assert r["must"] == [] and r["look"] == [] and r["stats"]["sentences"] == 2
